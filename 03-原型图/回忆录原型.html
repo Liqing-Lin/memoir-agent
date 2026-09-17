@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e7">
+<title>这辈子 · 回忆录</title>
+<style>
+  :root {
+    --canvas: #d9d0c2;
+    --paper: #f7f1e8;
+    --paper-deep: #eee4d6;
+    --paper-light: #fffaf3;
+    --ink: #29251f;
+    --muted: #81766a;
+    --line: rgba(79, 63, 45, .14);
+    --rust: #b55e38;
+    --rust-dark: #8f4128;
+    --rust-soft: #eed7c8;
+    --moss: #536150;
+    --moss-dark: #364338;
+    --moss-soft: #dfe4d7;
+    --gold: #c59343;
+    --white: #fffdf9;
+    --shadow: 0 18px 50px rgba(69, 54, 39, .18);
+    --display: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", serif;
+    --body: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+  }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255, 250, 240, .7), transparent 25%),
+      radial-gradient(circle at 92% 88%, rgba(181, 94, 56, .13), transparent 24%),
+      var(--canvas);
+    font-family: var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; }
+  button:focus-visible { outline: 3px solid rgba(181, 94, 56, .42); outline-offset: 3px; }
+
+  .phone {
+    width: min(100vw, 430px);
+    height: 100dvh;
+    min-height: 0;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--paper);
+    position: relative;
+    box-shadow: var(--shadow);
+  }
+  @media (min-width: 560px) and (min-height: 700px) {
+    .phone {
+      height: min(92dvh, 900px);
+      min-height: 640px;
+      margin: 4dvh auto;
+      border: 8px solid #2d2923;
+      border-radius: 42px;
+    }
+  }
+  @media (min-width: 560px) and (max-height: 699px) {
+    .phone {
+      width: min(100vw, 430px);
+      height: 100dvh;
+      border: 0;
+      border-radius: 0;
+    }
+  }
+
+  .app {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background:
+      linear-gradient(145deg, rgba(255,255,255,.3), transparent 32%),
+      var(--paper);
+  }
+  .app::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .16;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+  .statusbar, .topbar, .content, .bottom-nav { position: relative; z-index: 1; }
+
+  .statusbar {
+    height: 32px;
+    padding: 11px 22px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+  .signal { width: 14px; height: 9px; display: flex; gap: 2px; align-items: end; }
+  .signal i { display: block; width: 2px; background: var(--moss-dark); border-radius: 2px; }
+  .signal i:nth-child(1) { height: 4px; opacity: .5; }
+  .signal i:nth-child(2) { height: 6px; opacity: .7; }
+  .signal i:nth-child(3) { height: 8px; }
+  .battery { width: 17px; height: 9px; border: 1px solid var(--moss-dark); border-radius: 3px; padding: 1px; }
+  .battery::after { content: ""; display: block; width: 75%; height: 100%; background: var(--moss-dark); border-radius: 1px; }
+
+  .topbar {
+    min-height: 72px;
+    padding: 18px 22px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand { display: flex; flex-direction: column; line-height: 1; }
+  .brand strong { font-family: var(--display); font-size: 28px; font-weight: 700; letter-spacing: .1em; }
+  .brand small { color: var(--muted); font-size: 11px; letter-spacing: .18em; margin-top: 8px; }
+  .top-action {
+    width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%;
+    background: rgba(255,255,255,.38); color: var(--ink); display: grid; place-items: center; cursor: pointer;
+  }
+  svg { display: block; }
+
+  .content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 0 20px 118px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+  }
+  .content::-webkit-scrollbar { display: none; }
+  .screen { display: none; animation: reveal .42s ease both; }
+  .screen.active { display: block; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+
+  .eyebrow {
+    color: var(--rust);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .hero { padding: 12px 2px 20px; }
+  .hero h1 {
+    margin: 12px 0 0;
+    font-family: var(--display);
+    font-size: clamp(34px, 10vw, 46px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+  .hero h1 em { color: var(--rust); font-style: normal; }
+  .hero p { margin: 13px 0 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+
+  .memory-card {
+    color: var(--white);
+    min-height: 196px;
+    padding: 22px;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(120deg, rgba(38, 52, 44, .94), rgba(73, 81, 60, .91)),
+      var(--moss);
+    box-shadow: 0 12px 30px rgba(53, 66, 52, .2);
+  }
+  .memory-card::before {
+    content: "";
+    position: absolute;
+    width: 205px; height: 205px;
+    right: -44px; top: -64px;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 50%;
+    box-shadow: 0 0 0 22px rgba(255,255,255,.05), 0 0 0 46px rgba(255,255,255,.04);
+  }
+  .memory-card::after {
+    content: "";
+    position: absolute;
+    right: 24px; bottom: -12px;
+    width: 115px; height: 88px;
+    transform: rotate(-9deg);
+    border: 7px solid rgba(255,250,240,.92);
+    background: linear-gradient(145deg, #bf9870, #6d7d6a 54%, #c77958);
+    box-shadow: 0 8px 18px rgba(0,0,0,.22);
+  }
+  .card-kicker { position: relative; z-index: 1; font-size: 12px; opacity: .72; letter-spacing: .1em; }
+  .memory-card h2 { position: relative; z-index: 1; margin: 10px 0 2px; font-family: var(--display); font-size: 30px; font-weight: 700; }
+  .memory-card p { position: relative; z-index: 1; margin: 0; max-width: 205px; color: rgba(255,255,255,.74); font-size: 13px; line-height: 1.6; }
+  .progress-line { position: relative; z-index: 1; margin-top: 20px; width: 52%; height: 4px; background: rgba(255,255,255,.22); border-radius: 99px; }
+  .progress-line span { display: block; height: 100%; width: 28%; background: #e4b870; border-radius: inherit; }
+  .memory-card button { position: relative; z-index: 2; margin-top: 14px; border: 0; padding: 0; background: none; color: #f6d39a; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 30px 2px 13px; }
+  .section-head h2 { margin: 0; font-family: var(--display); font-size: 24px; letter-spacing: .04em; }
+  .section-head button { border: 0; padding: 0; color: var(--rust); background: none; cursor: pointer; font-size: 13px; }
+
+  .topic-list { display: grid; gap: 10px; }
+  .topic {
+    min-height: 74px;
+    padding: 15px 15px 15px 17px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgba(255, 253, 249, .55);
+    display: flex; align-items: center; gap: 14px;
+    color: var(--ink); text-align: left; cursor: pointer;
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .topic:hover { transform: translateY(-2px); border-color: rgba(181,94,56,.45); background: var(--paper-light); }
+  .topic-mark { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 13px; display: grid; place-items: center; color: var(--rust-dark); background: var(--rust-soft); }
+  .topic:nth-child(2) .topic-mark { color: var(--moss-dark); background: var(--moss-soft); }
+  .topic:nth-child(3) .topic-mark { color: #8a6327; background: #f1e3c2; }
+  .topic strong { display: block; font-size: 16px; }
+  .topic small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+  .topic-arrow { margin-left: auto; color: var(--muted); }
+
+  .quote-card { margin-top: 22px; padding: 16px 17px; border-left: 3px solid var(--gold); background: rgba(197,147,67,.1); border-radius: 0 16px 16px 0; }
+  .quote-card p { margin: 0; font-family: var(--display); font-size: 19px; line-height: 1.45; }
+  .quote-card small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
+
+  .subpage-head { padding: 12px 0 20px; display: flex; align-items: center; gap: 12px; }
+  .back { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: rgba(255,255,255,.42); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+.subpage-head h1 { margin: 0; font-family: var(--display); font-size: 30px; }
+.record-story { display: none; margin: -5px 0 18px; padding: 16px 17px 15px; border: 1px solid rgba(197,147,67,.34); border-radius: 19px; background: linear-gradient(145deg, rgba(255,250,243,.96), rgba(247,238,220,.92)); box-shadow: 0 8px 20px rgba(69,54,39,.08); }
+.record-story.show { display: block; }
+.record-story-label { display: block; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+.record-story h2 { margin: 7px 0 0; font-family: var(--display); font-size: 22px; line-height: 1.35; }
+.record-story p { margin: 9px 0 0; color: var(--ink); font-family: var(--display); font-size: 17px; line-height: 1.65; }
+.record-story small { display: block; margin-top: 9px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+.record-photo {
+    height: 174px; border-radius: 22px; position: relative; overflow: hidden;
+    background: linear-gradient(145deg, #6c8894 0%, #b7906b 47%, #d3b27c 48%, #637765 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.34);
+  }
+  .record-photo::before { content: ""; position: absolute; width: 150px; height: 110px; left: 26px; bottom: -31px; border-radius: 50% 50% 0 0; background: rgba(58, 54, 46, .48); transform: rotate(-8deg); }
+  .record-photo::after { content: ""; position: absolute; width: 170px; height: 120px; right: -16px; top: -28px; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; box-shadow: 0 0 0 16px rgba(255,255,255,.1), 0 0 0 32px rgba(255,255,255,.07); }
+  .photo-caption { position: absolute; left: 16px; bottom: 14px; z-index: 1; color: #fff; font-size: 12px; letter-spacing: .08em; text-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .question { padding: 23px 2px 17px; }
+  .question small { color: var(--rust); font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+  .question h2 { margin: 9px 0 0; font-family: var(--display); font-size: 26px; line-height: 1.35; }
+  .question p { margin: 9px 0 0; color: var(--muted); font-size: 14px; }
+
+  .record-panel { padding: 20px 17px 16px; background: var(--paper-light); border: 1px solid var(--line); border-radius: 24px; text-align: center; }
+  .record-status { color: var(--muted); font-size: 13px; min-height: 22px; }
+  .record-time { margin: 5px 0 16px; font-variant-numeric: tabular-nums; font-size: 31px; letter-spacing: .08em; color: var(--moss-dark); }
+  .wave { height: 44px; display: flex; justify-content: center; align-items: center; gap: 4px; margin-bottom: 19px; }
+  .wave i { display: block; width: 4px; height: 11px; border-radius: 8px; background: var(--rust-soft); transition: height .18s ease, background .18s ease; }
+  .wave.live i { background: var(--rust); animation: wave 1s ease-in-out infinite alternate; }
+  .wave.live i:nth-child(2n) { animation-delay: -.3s; }
+  .wave.live i:nth-child(3n) { animation-delay: -.55s; }
+  @keyframes wave { from { height: 8px; } to { height: 38px; } }
+  .mic {
+    width: 84px; height: 84px; border: 0; border-radius: 50%; margin: 0 auto;
+    display: grid; place-items: center; color: var(--white); background: var(--rust);
+    box-shadow: 0 0 0 9px var(--rust-soft), 0 12px 24px rgba(181,94,56,.25);
+    cursor: pointer; transition: transform .2s ease, background .2s ease;
+  }
+.mic:hover { transform: scale(1.04); }
+#screen-record.active .mic {
+position: fixed;
+left: 50%;
+bottom: calc(84px + max(16px, env(safe-area-inset-bottom)) + 20px);
+z-index: 4;
+transform: translateX(-50%);
+}
+#screen-record.active .mic:hover { transform: translateX(-50%) scale(1.04); }
+.mic.recording { background: var(--moss-dark); box-shadow: 0 0 0 9px var(--moss-soft), 0 12px 24px rgba(54,67,56,.24); }
+  .record-hint { margin: 18px 0 0; color: var(--muted); font-size: 13px; }
+  .record-actions { display: none; gap: 10px; margin-top: 18px; }
+  .record-actions.show { display: grid; grid-template-columns: 1fr 1fr; }
+  .action-button { min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); cursor: pointer; font-weight: 700; }
+  .action-button.primary { border-color: var(--rust); background: var(--rust); color: var(--white); }
+  .record-note { display: none; margin-top: 14px; padding: 12px 13px; background: var(--moss-soft); color: var(--moss-dark); border-radius: 13px; font-size: 13px; line-height: 1.6; text-align: left; }
+  .record-note.show { display: block; }
+
+  .clarify-section { margin-top: 22px; padding-bottom: 18px; }
+  .clarify-header { padding: 0 2px 14px; }
+  .clarify-header h2 { margin: 8px 0 0; font-family: var(--display); font-size: 25px; line-height: 1.35; }
+  .clarify-header p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+  .clarify-list { display: grid; gap: 12px; }
+  .clarify-card { padding: 16px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper-light); box-shadow: 0 8px 20px rgba(69,54,39,.06); }
+  .clarify-card-head { display: flex; align-items: flex-start; gap: 11px; }
+  .clarify-number { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; border-radius: 50%; background: var(--rust-soft); color: var(--rust-dark); font-size: 13px; font-weight: 700; }
+  .clarify-card-label { display: block; color: var(--rust); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
+  .clarify-card h3 { margin: 5px 0 0; font-family: var(--display); font-size: 19px; line-height: 1.45; }
+  .clarify-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 15px; }
+  .clarify-option { min-height: 48px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); cursor: pointer; font-size: 14px; line-height: 1.3; }
+  .clarify-option:hover, .clarify-option.selected { border-color: var(--rust); background: var(--rust-soft); color: var(--rust-dark); font-weight: 700; }
+  .clarify-answer { margin: 10px 0 0; color: var(--moss-dark); font-size: 12px; line-height: 1.5; }
+  .clarify-complete { width: 100%; min-height: 52px; margin-top: 14px; border: 0; border-radius: 15px; background: var(--rust); color: var(--white); cursor: pointer; font-weight: 700; }
+  .clarify-complete:disabled { opacity: .48; cursor: not-allowed; }
+
+  .archive-list { display: grid; gap: 12px; }
+  .archive-item { display: flex; gap: 14px; align-items: center; padding: 13px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,253,249,.62); }
+  .archive-thumb { width: 74px; height: 74px; flex: 0 0 74px; border-radius: 13px; background: linear-gradient(145deg, #b58a69, #697969 52%, #c77555); position: relative; overflow: hidden; }
+  .archive-thumb::after { content: ""; position: absolute; inset: 12px -13px -15px 15px; border-radius: 50% 50% 0 0; background: rgba(52,48,41,.48); }
+  .archive-item strong { display: block; font-family: var(--display); font-size: 20px; }
+  .archive-item small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .archive-item .archive-arrow { margin-left: auto; color: var(--muted); }
+  .empty-note { margin-top: 18px; padding: 19px; border-radius: 18px; background: var(--paper-deep); color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+  .family-hero { padding: 18px 18px 20px; border-radius: 22px; background: var(--moss-dark); color: var(--white); position: relative; overflow: hidden; }
+  .family-hero::after { content: ""; position: absolute; width: 160px; height: 160px; right: -38px; top: -52px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; box-shadow: 0 0 0 20px rgba(255,255,255,.06), 0 0 0 40px rgba(255,255,255,.04); }
+  .family-hero small { color: rgba(255,255,255,.66); font-size: 12px; letter-spacing: .12em; }
+  .family-hero h2 { margin: 10px 0 0; font-family: var(--display); font-size: 28px; line-height: 1.3; position: relative; z-index: 1; }
+  .family-hero p { margin: 12px 0 0; max-width: 245px; color: rgba(255,255,255,.72); font-size: 13px; line-height: 1.6; position: relative; z-index: 1; }
+  .letter { margin-top: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper-light); }
+  .letter-top { display: flex; gap: 11px; align-items: center; }
+  .avatar { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--rust-soft); color: var(--rust-dark); font-family: var(--display); font-size: 20px; }
+  .letter-top strong { font-size: 14px; }
+  .letter-top small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .letter p { margin: 15px 0; font-family: var(--display); font-size: 20px; line-height: 1.6; }
+  .letter button { border: 0; padding: 0; background: none; color: var(--rust); font-size: 14px; font-weight: 700; cursor: pointer; }
+
+  .bottom-nav {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    pointer-events: auto;
+    min-height: 84px; padding: 11px 18px max(16px, env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    background: rgba(247,241,232,.9); border-top: 1px solid var(--line); backdrop-filter: blur(18px);
+  }
+  .nav-item { border: 0; background: none; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; }
+  .nav-item .nav-icon { width: 32px; height: 28px; display: grid; place-items: center; border-radius: 12px; }
+  .nav-item.active { color: var(--rust-dark); font-weight: 700; }
+  .nav-item.active .nav-icon { background: var(--rust-soft); }
+
+  .toast { position: fixed; z-index: 10; left: 50%; bottom: 104px; pointer-events: none; transform: translateX(-50%); max-width: 82vw; padding: 11px 17px; border-radius: 13px; background: var(--ink); color: var(--white); font-size: 13px; box-shadow: 0 8px 25px rgba(0,0,0,.2); animation: toast-in .25s ease both; }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <main class="phone" aria-label="这辈子回忆录应用">
+    <div class="app">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="status-icons"><span class="signal"><i></i><i></i><i></i></span><span>Wi‑Fi</span><span class="battery"></span></span>
+      </div>
+
+      <header class="topbar">
+        <div class="brand"><strong>这辈子</strong><small>把故事留给家人</small></div>
+        <button class="top-action" type="button" aria-label="打开设置" onclick="showToast('设置功能即将开放')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="m19.4 15 .1.1a2 2 0 0 1-2.8 2.8l-.1-.1a2 2 0 0 0-3.4 1.4v.2a2 2 0 0 1-4 0v-.2a2 2 0 0 0-3.4-1.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A2 2 0 0 0 3.7 11H3.5a2 2 0 0 1 0-4h.2a2 2 0 0 0 1.4-3.4L5 3.5a2 2 0 1 1 2.8-2.8l.1.1A2 2 0 0 0 11.3 0h.2a2 2 0 0 1 4 0v.2a2 2 0 0 0 3.4 1.4l.1-.1A2 2 0 1 1 21.8 4l-.1.1A2 2 0 0 0 23.1 7h.2a2 2 0 0 1 0 4h-.2a2 2 0 0 0-1.4 3.4Z" transform="translate(-1.5 1.5) scale(.87)"/></svg>
+        </button>
+      </header>
+
+      <div class="content" id="content">
+        <section class="screen active" id="screen-home">
+          <div class="hero">
+            <div class="eyebrow">2026 年 9 月 8 日 · 星期二</div>
+            <h1>李阿姨，<br><em>今天想说点什么？</em></h1>
+            <p>一件小事，也值得被好好记住。</p>
+          </div>
+
+          <article class="memory-card">
+            <div class="card-kicker">正在写 · 第 1 章</div>
+            <h2>第一次进厂</h2>
+            <p>从一张老照片开始，慢慢想起 1980 年春天。</p>
+            <div class="progress-line" aria-label="章节进度 28%"><span></span></div>
+            <button type="button" onclick="openRecord('第一次进厂','还记得第一次去厂里报到，是怎么去的吗？')">继续这段回忆 <span aria-hidden="true">→</span></button>
+          </article>
+
+          <div class="section-head"><h2>从一张照片开始</h2><button type="button" onclick="showToast('更多照片正在整理中')">查看全部</button></div>
+          <div class="topic-list">
+            <button class="topic" type="button" onclick="openRecord('第一次进厂','还记得第一次去厂里报到，是怎么去的吗？')">
+              <span class="topic-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 4.5-4 3.5 3 2.5-2 5.5 5"/></svg></span>
+              <span><strong>1980 · 第一次进厂</strong><small>厂门口留念 · 1 张照片</small></span><span class="topic-arrow">›</span>
+            </button>
+            <button class="topic" type="button" onclick="openRecord('那年的婚礼','您和叔叔第一次见面，是在哪里？')">
+              <span class="topic-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 20.5S4 15.3 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3c0 6-8 11.2-8 11.2Z"/></svg></span>
+              <span><strong>1985 · 那年的婚礼</strong><small>婚宴合影 · 3 张照片</small></span><span class="topic-arrow">›</span>
+            </button>
+            <button class="topic" type="button" onclick="openRecord('第一次当妈妈','第一次抱起孩子时，您还记得心里想什么吗？')">
+              <span class="topic-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10.2C5 7.4 6.8 5 9.5 5c1.2 0 2.2.5 2.5 1.3C12.3 5.5 13.3 5 14.5 5 17.2 5 19 7.4 19 10.8 19 16.6 12 21 12 21Z"/><path d="M8.5 11.5h7M12 8v7"/></svg></span>
+              <span><strong>1992 · 第一次当妈妈</strong><small>满月照片 · 2 张照片</small></span><span class="topic-arrow">›</span>
+            </button>
+          </div>
+
+          <div class="quote-card"><p>“发卡后来找不见了，可惜。”</p><small>这是您刚才讲过的话 · 已收进第一章</small></div>
+        </section>
+
+        <section class="screen" id="screen-record">
+<div class="subpage-head"><button class="back" type="button" aria-label="返回首页" onclick="showScreen('home')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><h1 id="record-title">第一次进厂</h1></div>
+<article class="record-story" id="record-story" aria-live="polite"><span class="record-story-label">已经生成的故事</span><h2 id="story-title">第一次进厂</h2><p id="story-text"></p><small>这段故事会一直保留在标题和照片之间，之后还可以继续补充。</small></article>
+<div class="record-photo">
+          <div class="question"><small>想起这张照片</small><h2 id="record-question">还记得第一次去厂里报到，是怎么去的吗？</h2><p>不用想得很完整，想到哪儿就说到哪儿。</p></div>
+          <div class="record-panel">
+            <div class="record-status" id="record-status">准备好后，按一下开始</div>
+            <div class="record-time" id="record-time">00:00</div>
+            <div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <button class="mic" id="mic" type="button" aria-label="开始录音" onclick="toggleRecording()">
+              <svg id="mic-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg>
+            </button>
+            <p class="record-hint" id="record-hint">按一下，开始讲述</p>
+            <div class="record-actions" id="record-actions"><button class="action-button" type="button" onclick="continueMemory()">继续回忆</button><button class="action-button primary" type="button" onclick="endMemory()">结束回忆</button></div>
+            <div class="record-note" id="record-note">这段声音已自动保存。可以继续讲，也可以结束本段回忆。</div>
+          </div>
+
+          <section class="clarify-section hidden" id="clarify-section" aria-labelledby="clarify-title" aria-hidden="true">
+            <div class="clarify-header"><span class="eyebrow">结束前确认</span><h2 id="clarify-title">有几处想请您确认</h2><p>只确认刚才讲述中不清楚的地方。请选择最接近的说法，也可以选择“记不清了”。</p></div>
+            <div class="clarify-list" id="clarify-list"></div>
+            <button class="clarify-complete" id="clarify-complete" type="button" disabled onclick="completeMemory()">确认并生成故事</button>
+          </section>
+        </section>
+
+        <section class="screen" id="screen-archive">
+          <div class="subpage-head"><h1>我的回忆</h1></div>
+          <div class="section-head" style="margin-top:0"><h2>正在写</h2><span class="eyebrow">1 / 8 章</span></div>
+          <div class="archive-list">
+            <button class="archive-item" type="button" onclick="openRecord('第一次进厂','还记得第一次去厂里报到，是怎么去的吗？')"><span class="archive-thumb"></span><span><strong>第一次进厂</strong><small>已记录 3 段声音 · 还差一次确认</small></span><span class="archive-arrow">›</span></button>
+            <button class="archive-item" type="button" onclick="openRecord('那年的婚礼','您和叔叔第一次见面，是在哪里？')"><span class="archive-thumb" style="background:linear-gradient(145deg,#caa27a,#b86152 52%,#656b55)"></span><span><strong>那年的婚礼</strong><small>等待开始 · 3 张照片</small></span><span class="archive-arrow">›</span></button>
+          </div>
+          <div class="section-head"><h2>已经留住</h2></div>
+          <div class="empty-note">每一章都会在这里安静地保存下来。等故事多起来，就能看到完整的你。</div>
+        </section>
+
+        <section class="screen" id="screen-family">
+          <div class="subpage-head"><h1>家人的话</h1></div>
+          <div class="family-hero"><small>来自小陈 · 昨天</small><h2>奶奶，您 20 岁的时候，<br>最想要什么？</h2><p>听到家人的问题后，按住下面的按钮，就可以回答。</p></div>
+          <div class="letter"><div class="letter-top"><span class="avatar">陈</span><span><strong>小陈</strong><small>孙女 · 22 岁</small></span></div><p>“我想知道，您年轻的时候，是不是也有特别想去的地方？”</p><button type="button" onclick="openRecord('回答小陈的问题','您年轻的时候，是不是也有特别想去的地方？')">回答这句话 <span>→</span></button></div>
+          <div class="section-head"><h2>已经收到的回信</h2></div>
+          <div class="quote-card"><p>“原来奶奶年轻时，也会因为一张电影票高兴一整天。”</p><small>小陈 · 读完《第一次进厂》之后</small></div>
+        </section>
+      </div>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="nav-item active" data-screen="home" type="button" onclick="showScreen('home')"><span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9 21v-7h6v7"/></svg></span><span>首页</span></button>
+        <button class="nav-item" data-screen="archive" type="button" onclick="showScreen('archive')"><span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2Z"/><path d="M5 18a2 2 0 0 0 2 2M8 8h7M8 12h7"/></svg></span><span>我的回忆</span></button>
+        <button class="nav-item" data-screen="family" type="button" onclick="showScreen('family')"><span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M15 20a4.5 4.5 0 0 1 5.5-4.4"/></svg></span><span>家人的话</span></button>
+      </nav>
+    </div>
+  </main>
+  <div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+  const state = {
+    recording: false,
+    seconds: 0,
+    timer: null,
+    saved: false,
+    savedSegments: 0,
+    currentMemory: null,
+    questionIndex: 0,
+    clarificationAnswers: [],
+    generatedStories: loadGeneratedStories()
+  };
+  const screens = ['home', 'record', 'archive', 'family'];
+  const defaultMemoryFlow = {
+    questions: ['想到这里，您还想起了哪一个人？', '如果把这段回忆讲给家人听，您最想让他们记住什么？'],
+    clarifications: [{ prompt: '确认一下：这件事大概发生在什么时候？', options: ['年轻的时候', '成家以后', '记不清了'] }]
+  };
+  function loadGeneratedStories() {
+    try {
+      return JSON.parse(localStorage.getItem('life-story-generated') || '{}');
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function saveGeneratedStories() {
+    localStorage.setItem('life-story-generated', JSON.stringify(state.generatedStories));
+  }
+
+  const memoryFlows = {
+    '第一次进厂': {
+      questions: ['还记得第一次去厂里报到，是怎么去的吗？', '那天到厂里以后，最先见到的是谁？', '刚开始工作时，哪件小事让您一直记到现在？'],
+      clarifications: [
+        { prompt: '确认一下：您说第一次进厂是在春天，还是夏天？', options: ['春天', '夏天', '记不清了'] },
+        { prompt: '您提到的“带您去的人”，是家人还是同村朋友？', options: ['家人', '同村朋友', '记不清了'] }
+      ]
+    },
+    '那年的婚礼': {
+      questions: ['您和叔叔第一次见面，是在哪里？', '婚礼那天，谁帮您准备了最重要的东西？', '那场婚礼上，哪一刻让您现在想起来还会笑？'],
+      clarifications: [{ prompt: '确认一下：您说的婚礼是在春天，还是秋天？', options: ['春天', '秋天', '记不清了'] }]
+    },
+    '第一次当妈妈': {
+      questions: ['第一次抱起孩子时，您还记得心里想什么吗？', '孩子小时候最像您，还是更像爸爸？', '那段日子里，谁给过您最多的帮助？'],
+      clarifications: [{ prompt: '确认一下：孩子出生时，您是在家里还是医院？', options: ['家里', '医院', '记不清了'] }]
+    }
+  };
+
+  function getMemoryFlow(title, initialQuestion) {
+    const source = memoryFlows[title] || defaultMemoryFlow;
+    return {
+      questions: [initialQuestion || source.questions[0], ...source.questions.slice(1)],
+      clarifications: source.clarifications
+    };
+  }
+
+  function showScreen(name) {
+    screens.forEach((screen) => {
+      const element = document.getElementById(`screen-${screen}`);
+      element.classList.toggle('active', screen === name);
+    });
+    document.querySelectorAll('.nav-item').forEach((item) => {
+      item.classList.toggle('active', item.dataset.screen === name);
+    });
+    document.getElementById('content').scrollTop = 0;
+  }
+
+  function openRecord(title, question) {
+    state.currentMemory = getMemoryFlow(title, question);
+    state.questionIndex = 0;
+    state.saved = false;
+    state.savedSegments = 0;
+    state.clarificationAnswers = [];
+    document.getElementById('record-title').textContent = title;
+    document.getElementById('record-question').textContent = state.currentMemory.questions[0];
+    renderGeneratedStory(title);
+    resetRecording();
+    showScreen('record');
+  }
+
+  function renderGeneratedStory(title) {
+    const story = state.generatedStories[title];
+    const storyCard = document.getElementById('record-story');
+    storyCard.classList.toggle('show', Boolean(story));
+    if (!story) return;
+    document.getElementById('story-title').textContent = title;
+    document.getElementById('story-text').textContent = story;
+  }
+
+  function resetRecording() {
+    clearInterval(state.timer);
+    state.recording = false;
+    state.seconds = 0;
+    document.getElementById('record-time').textContent = '00:00';
+    document.getElementById('record-status').textContent = '准备好后，按一下开始';
+    document.getElementById('record-hint').textContent = '按一下，开始讲述';
+    document.getElementById('mic').hidden = false;
+    document.getElementById('mic').disabled = false;
+    document.getElementById('mic').classList.remove('recording');
+    document.getElementById('mic').setAttribute('aria-label', '开始录音');
+    document.getElementById('wave').classList.remove('live');
+    document.getElementById('record-actions').classList.remove('show');
+    document.getElementById('record-note').classList.remove('show');
+    document.getElementById('clarify-complete').textContent = '确认并生成故事';
+    document.getElementById('clarify-section').classList.add('hidden');
+    document.getElementById('clarify-section').setAttribute('aria-hidden', 'true');
+    document.getElementById('clarify-list').innerHTML = '';
+  }
+
+  function toggleRecording() {
+    if (state.recording) stopRecording();
+    else startRecording();
+  }
+
+  function startRecording() {
+    state.recording = true;
+    state.seconds = 0;
+    document.getElementById('record-status').textContent = '正在听您说';
+    document.getElementById('record-hint').textContent = '再按一下，结束这一段';
+    document.getElementById('mic').classList.add('recording');
+    document.getElementById('mic').setAttribute('aria-label', '结束录音');
+    document.getElementById('wave').classList.add('live');
+    state.timer = setInterval(() => {
+      state.seconds += 1;
+      const minutes = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+      const seconds = String(state.seconds % 60).padStart(2, '0');
+      document.getElementById('record-time').textContent = `${minutes}:${seconds}`;
+    }, 1000);
+  }
+
+  function autoSaveSegment() {
+    state.saved = true;
+    state.savedSegments += 1;
+    document.getElementById('record-status').textContent = '已自动保存';
+    document.getElementById('record-hint').textContent = '可以继续讲，也可以结束本段回忆';
+    document.getElementById('record-note').textContent = `第 ${state.savedSegments} 段声音已自动保存。可以继续讲，也可以结束本段回忆。`;
+    document.getElementById('record-note').classList.add('show');
+  }
+
+  function stopRecording() {
+    state.recording = false;
+    clearInterval(state.timer);
+    document.getElementById('mic').classList.remove('recording');
+    document.getElementById('mic').setAttribute('aria-label', '重新录音');
+    document.getElementById('wave').classList.remove('live');
+    autoSaveSegment();
+    document.getElementById('record-actions').classList.add('show');
+  }
+
+  function continueMemory() {
+    const flow = state.currentMemory || defaultMemoryFlow;
+    if (state.questionIndex >= flow.questions.length - 1) {
+      showToast('这段回忆已经问得很完整');
+      endMemory();
+      return;
+    }
+    state.questionIndex += 1;
+    document.getElementById('record-question').textContent = flow.questions[state.questionIndex];
+    resetRecording();
+    document.getElementById('record-status').textContent = '准备好后，按一下继续';
+    document.getElementById('record-hint').textContent = '按一下，继续讲述';
+    document.getElementById('content').scrollTop = 0;
+    showToast('这段回忆已自动保存，接着问您一个问题');
+  }
+
+  function endMemory() {
+    if (!state.saved) autoSaveSegment();
+    clearInterval(state.timer);
+    state.recording = false;
+    document.getElementById('mic').hidden = true;
+    document.getElementById('mic').disabled = true;
+    document.getElementById('wave').classList.remove('live');
+    document.getElementById('record-status').textContent = '本段回忆已自动保存';
+    document.getElementById('record-hint').textContent = '请确认下面不清楚的地方';
+    document.getElementById('record-note').textContent = '本段回忆已经收好。下面只确认刚才讲述中不清楚的地方。';
+    document.getElementById('record-note').classList.add('show');
+    document.getElementById('record-actions').classList.remove('show');
+    state.clarificationAnswers = [];
+    renderClarificationCards();
+    const section = document.getElementById('clarify-section');
+    section.classList.remove('hidden');
+    section.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  function renderClarificationCards() {
+    const flow = state.currentMemory || defaultMemoryFlow;
+    const list = document.getElementById('clarify-list');
+    list.innerHTML = flow.clarifications.map((item, cardIndex) => `
+      <article class="clarify-card" data-card-index="${cardIndex}">
+        <div class="clarify-card-head"><span class="clarify-number">${cardIndex + 1}</span><div><span class="clarify-card-label">需要确认</span><h3>${item.prompt}</h3></div></div>
+        <div class="clarify-options">${item.options.map((option, optionIndex) => `<button class="clarify-option" type="button" aria-pressed="false" onclick="selectClarification(${cardIndex}, ${optionIndex})">${option}</button>`).join('')}</div>
+        <p class="clarify-answer" id="clarify-answer-${cardIndex}" hidden></p>
+      </article>
+    `).join('');
+    document.getElementById('clarify-complete').disabled = true;
+  }
+
+  function selectClarification(cardIndex, optionIndex) {
+    const flow = state.currentMemory || defaultMemoryFlow;
+    const option = flow.clarifications[cardIndex].options[optionIndex];
+    state.clarificationAnswers[cardIndex] = option;
+    const card = document.querySelector(`[data-card-index="${cardIndex}"]`);
+    card.querySelectorAll('.clarify-option').forEach((button, index) => {
+      const selected = index === optionIndex;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    const answer = document.getElementById(`clarify-answer-${cardIndex}`);
+    answer.hidden = false;
+    answer.textContent = option === '记不清了' ? '已记下：暂时记不清，之后还可以补充。' : `已选择：“${option}”`;
+    const complete = state.clarificationAnswers.length === flow.clarifications.length && state.clarificationAnswers.every(Boolean);
+    document.getElementById('clarify-complete').disabled = !complete;
+  }
+
+  function completeMemory() {
+    const flow = state.currentMemory || defaultMemoryFlow;
+    if (state.clarificationAnswers.length !== flow.clarifications.length || state.clarificationAnswers.some((answer) => !answer)) {
+      showToast('请为每一处选择一个答案');
+      return;
+    }
+    const title = document.getElementById('record-title').textContent;
+    const selectedDetails = state.clarificationAnswers.join('、');
+    state.generatedStories[title] = `那年，我开始了“${title}”这段人生经历。${selectedDetails ? `关于当时的细节，我记得：${selectedDetails}。` : ''}这些平凡的日子，后来都成了值得留下来的故事。`;
+    saveGeneratedStories();
+    renderGeneratedStory(title);
+    document.getElementById('record-note').textContent = '故事已经生成，并保留在标题和照片之间，之后还可以继续补充。';
+    document.getElementById('clarify-complete').textContent = '故事已生成';
+    document.getElementById('clarify-complete').disabled = true;
+    showToast('故事已经生成');
+    document.getElementById('content').scrollTop = 0;
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.add('hidden'), 2200);
+  }
+</script>
+</body>
+</html>
